@@ -1,0 +1,35 @@
+import mongoose, { Schema, Document } from 'mongoose'
+
+interface IPlayer {
+  name: string
+  uuid: string
+  profileImage: string
+  ready: boolean
+  winState: string
+}
+
+interface IRoom extends Document {
+  gameSessionUuid: string
+  players: IPlayer[]
+  currentTurn: string
+  createdDate: Date
+}
+
+const PlayerSchema = new Schema({
+  name: { type: String, required: true },
+  uuid: { type: String, required: true },
+  profileImage: { type: String, required: true },
+  ready: { type: Boolean, default: false },
+  winState: { type: String, default: 'DEFEATED' }
+})
+
+const RoomSchema = new Schema({
+  gameSessionUuid: { type: String, required: true, unique: true },
+  players: [PlayerSchema],
+  currentTurn: { type: String, required: true },
+  createdDate: { type: Date, default: Date.now }
+})
+
+const Room = mongoose.models.Room || mongoose.model<IRoom>('Room', RoomSchema)
+
+export default Room
